@@ -12,8 +12,8 @@ def predict_task(self, task: PrefTask) -> np.array:
 ```
 # What is returned by predict and predict_proba for each type of model?
 The tasks we're trying to accommodate in skpref are full ranks, partial ranks, subset choice, discrete choice and pairwise comparisons, each of these will have its own type of model.
-
-## Pairwise comparisons
+## predict
+### Pairwise comparisons
 For pairwise comparisons, the input of the data contains one of two types.
 
 Type 1:
@@ -46,11 +46,25 @@ One added benefit of the SubsetPosetVector would be that it would already contai
 | **Pros** |Easier to align return types across different predictors | Established way of returning this kind of data |
 | **Cons** |Extra work needed when trying to melt into a DataFrame | Melts perfectly into DataFrame |
 
-## Discrete choice
+### Discrete choice
 Discrete choice data would look like this in general:
 | alternatives | chosen alternative |
 |--------------|--------------------|
 |{A, B, C}     | A |
 |{A, B, C}     | B |
+
+Again both options exist here.
+
+### Subset choice
+| alternatives | chosen alternative |
+|--------------|--------------------|
+|{A, B, C}     | {A, B} |
+|{A, B, C}     | {B} |
+
+This is where returning a SubsetPosetVector would be most beneficial. A numpy array would return perhaps `np.array([np.array['A','B'], np.array(['B'])])` but we will have this in `SubsetPosetVector.top_input_data` as well as the rejections `SubsetPosetVector.boot_input_data = np.array([np.array['C'], np.array(['A', 'C'])])`
+
+If we have a results wrapper that melts into a DataFrame as Marcus suggested, it would be easy enough to query the `SubsetPosetVector.top_input_data` in most cases, with some extra work for the special case of the pairwise comparison models where not an alternative name is returned but a 1/0 flag that corresponds to a specific alternative being chosen.
+
+## predict_proba
 
 # What is returned by predict_task for each type of task?
