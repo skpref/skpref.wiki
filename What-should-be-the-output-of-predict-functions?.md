@@ -12,6 +12,25 @@ def predict_task(self, task: PrefTask) -> np.array:
 ```
 # What is returned by predict and predict_proba for each type of model?
 The tasks we're trying to accommodate in skpref are full ranks, partial ranks, subset choice, discrete choice and pairwise comparisons, each of these will have its own type of model.
-For pairwise comparisons, the input of the data should contain.
+For pairwise comparisons, the input of the data contains one of two types.
+
+Type 1:
+|team 1 | team 2| team 1 won |
+|-------|-------|------------|
+|Barcelona |Ferencváros|1 |
+|PSG    |Manchester|0|
+
+Type 2:
+|team 1 | team 2| winner |
+|-------|-------|------------|
+|Barcelona |Ferencváros|Barcelona |
+|PSG    | Manchester| Manchester |
+
+In Type 1 predictions should follow this format np.array([1,0]) and for type two they should be like this np.array(['Barcelona', 'Manchester']). Why should this be a numpy array instead of a SubsetPosetVector (which is a special way of storing data in skpref)?
+
+|          | SubsetPosetVector | numpy array |
+|----------|-------------------|-------------|
+| **Pros** |Easier to align return types | Established way of returning this kind of data |
+| **Cons** |Extra work needed when trying to melt into a DataFrame | Melts perfectly into DataFrame |
 
 # What is returned by predict_task for each type of task?
