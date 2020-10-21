@@ -12,6 +12,8 @@ def predict_task(self, task: PrefTask) -> np.array:
 ```
 # What is returned by predict and predict_proba for each type of model?
 The tasks we're trying to accommodate in skpref are full ranks, partial ranks, subset choice, discrete choice and pairwise comparisons, each of these will have its own type of model.
+
+## Pairwise comparisons
 For pairwise comparisons, the input of the data contains one of two types.
 
 Type 1:
@@ -26,11 +28,29 @@ Type 2:
 |Barcelona |Ferencváros|Barcelona |
 |PSG    | Manchester| Manchester |
 
-In Type 1 predictions should follow this format np.array([1,0]) and for type two they should be like this np.array(['Barcelona', 'Manchester']). Why should this be a numpy array instead of a SubsetPosetVector (which is a special way of storing data in skpref)?
+In Type 1 predictions should follow this format np.array([1,0]) and for type two they should be like this np.array(['Barcelona', 'Manchester']).
+However, it's not only numpy arrays that we can use here we can also use the SubsetPosetVector which is a special way of storing data in skpref.
+The SubsetPosetVector would contain the following options:
+
+```python
+>>> print(predict_subset_poset_vector.top_input_data)
+np.array([np.array(['Barcelona']), np.array(['Manchester'])
+>>> print(SubsetPosetVector.boot_input_data)
+np.array([np.array(['Ferencváros']), np.array(['PSG'])
+```
+
+One added benefit of the SubsetPosetVector would be that it would already contain the ability to make reductions. For example into pairwise comparisons or into classifiers. It would be therefore quite clean if we had the aggregator in the SubsetPosetVector also, rather than in the predictive model or task, which is where we were currently thinking of keeping it.
 
 |          | SubsetPosetVector | numpy array |
 |----------|-------------------|-------------|
-| **Pros** |Easier to align return types | Established way of returning this kind of data |
+| **Pros** |Easier to align return types across different predictors | Established way of returning this kind of data |
 | **Cons** |Extra work needed when trying to melt into a DataFrame | Melts perfectly into DataFrame |
+
+## Discrete choice
+Discrete choice data would look like this in general:
+| alternatives | chosen alternative |
+|--------------|--------------------|
+|{A, B, C}     | A |
+|{A, B, C}     | B |
 
 # What is returned by predict_task for each type of task?
