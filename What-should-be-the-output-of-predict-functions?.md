@@ -89,6 +89,31 @@ This works quite well up to discrete choice, however, for subset choices this ge
 
 What would it look like if predict_proba() returned an array of SubsetPosetVectors? At the very least we would have to give SubsetPosetVector a probability attribute, to denote what the probabilities are. It would also be very inefficient since we'd have to repeat the same SubsetPosetVector many times.
 
+The problem with this set up is that for certain preference models such as subset choices, we would face very large vectors stored because the possible permutations ![powerset_permutations], and for fully ranked models it is ![rank_permutations]. Computing all of these in case one of them is needed is cumbersome. The best way would be to create an object, similar to [scipy stats discrete random variables](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_discrete.html) with a pmf() method that when queried for a specific outcome returns the probability of that happening. I would also recommend the following methods:
+- top: to predict the top x most likely outcomes and their probabilities
+- bottom: same as top but the lowest x most likely outcomes.
+
+```python
+def predict_proba_task(task) -> skpref.rv_discrete:
+   ...
+
+# after a model under the object name my_bt has been fit
+# after a task object called my_task_test has been created
+predicted_probabilities = my_bt.predict_proba_task(my_task_test)
+predicted_probabilities.pmf(SubsetPosetVector(top = ['A', 'B', 'C'], boot = ['X','Y']))
+"""
+returns a vector of float probability of choosing ['A', 'B', 'C'] from ['A', 'B', 'C', 'X', 'Y']
+for each entry in my_task_test
+A list can be fed in to return for several probabilities
+This would return a vector of 2xnumber of obs in my_task_test
+"""
+predicted_probabilities.pmf([
+    SubsetPosetVector(top = ['A', 'B', 'C'], boot = ['X','Y']),
+    SubsetPosetVector(top = ['A'], boot = ['X'])
+])
+```
+This may seem more complex at the start, but it might not be computationally feasible to otherwise have a way to predict proba for fully ranked models or subset choices where there are a lot of alternatives.
+
 # What is returned by predict_task for each type of task?
 Each predictor has a task_packer which knows how to interpret results for different tasks. These are currently defined as below.
 
@@ -101,3 +126,5 @@ This function could return also PosetType, SubsetPosetVector for anything that i
 | **Cons** |- Extra work needed when trying to melt into a DataFrame | - Can get very complex with higher order relations than discrete choice |
 
 [powerset_permutations]: https://chart.apis.google.com/chart?cht=tx&chl=2^{|A|}
+[rank_permutations]: https://chart.apis.google.com/chart?cht=tx&chl=|A|!
+[scipy_stats_rv_discrete]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_discrete.html
